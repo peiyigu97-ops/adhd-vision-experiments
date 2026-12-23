@@ -1,5 +1,12 @@
 # ADHD Glasses · Wearable Vision & Form Iteration
 
+![status: bench feasibility](assets/badge-status.svg)
+![eligible static frames: 53/61 (86.9%)](assets/badge-frames.svg)
+![camera routes: 2](assets/badge-cameras.svg)
+![detector approaches: 4](assets/badge-detectors.svg)
+![platform: ESP32 | Windows | PyTorch](assets/badge-platform.svg)
+[![License: MIT](assets/badge-license.svg)](LICENSE)
+
 **A wearable interaction and industrial-design research lineage by Peiyi Gu (2026).**  
 The project began with attention-support experiments using gaze and computer vision, then developed the eyewear form through **GAZE**, the glasses component of a later CAP mobile-work product-system design course. The two stages share a hardware/form exploration, while their specific application scenarios and evidence remain distinct: PC-tethered computer-vision feasibility versus CAD, rendering and interaction-design studies.
 
@@ -60,17 +67,7 @@ The GAZE interaction **concept** uses gaze preselection, deliberate blink confir
 
 ## How the current bench system works
 
-```mermaid
-flowchart LR
-    A["GC0308 inward eye camera"] --> B["PC: EllSeg pupil segmentation"]
-    B --> C["Five-point affine fit to OLED coordinates"]
-    D["ESP32-CAM scene stream"] --> E["PC: YOLOv8 / scene object bounds"]
-    C --> F["Mask decision"]
-    E --> G["Linear scene-to-OLED scaling placeholder"]
-    G --> F
-    F --> H["HTTP /mask request"]
-    H --> I["128 × 64 OLED"]
-```
+![Bench data flow: eye camera and scene camera through PC processing, mask decision, HTTP command and OLED output](assets/bench-system-flow.png)
 
 - The historical Phase 1 implementation uses a fixed simulated distractor rectangle in place of YOLO. The gaze and OLED response were real.
 - The later PC-side Phase 2 variant uses real YOLOv8 object detections. It does **not** perform on-device FOMO detection or prove reliable wearable operation.
