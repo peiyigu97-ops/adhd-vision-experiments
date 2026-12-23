@@ -1,104 +1,155 @@
-# ADHD Attention-Translation Glasses — Experiment Log
+# ADHD Glasses · Wearable Vision & Form Iteration
 
-![status](https://img.shields.io/badge/status-feasibility_prototype-blue)
-![best_pupil_accuracy](https://img.shields.io/badge/best_pupil_detection_accuracy-86.9%25_(no_IR)-brightgreen)
-![camera_routes](https://img.shields.io/badge/camera_routes_tested-2-orange)
-![detector_approaches](https://img.shields.io/badge/detector_approaches_compared-4-orange)
-![platform](https://img.shields.io/badge/platform-ESP32%20%7C%20Windows%20%7C%20PyTorch-lightgrey)
-![license](https://img.shields.io/badge/license-MIT-green)
+**A wearable interaction and industrial-design research lineage by Peiyi Gu (2026).**  
+The project began with attention-support experiments using gaze and computer vision, then developed the eyewear form through **GAZE**, the glasses component of a later CAP mobile-work product-system design course. The two stages share a hardware/form exploration, while their specific application scenarios and evidence remain distinct: PC-tethered computer-vision feasibility versus CAD, rendering and interaction-design studies.
 
-**A complete experimental trail for a wearable "selective visual intervention" prototype for ADHD** — from the first Edge AI object-recognition attempts, through eye-tracking camera selection and pupil-detection algorithm comparisons, to PCB design and the first real-data run of the PC-direct-control pipeline.
+![Latest GAZE second-generation smart-glasses form, rendered from the developed design](assets/gaze-form-gen2.jpg)
+*December 2026 GAZE form iteration — CAD/CMF rendering of the transparent frame and integrated components, not an assembled or clinically validated wearable.*
 
----
+[Research question](#research-question) · [Prototype in action](#prototype-in-action) · [Form evolution](#form-evolution-from-attention-support-to-gaze) · [Evidence](#what-the-experiments-show) · [Technical trail](#technical-trail) · [Reproduce](#reproduce-the-bench-experiments)
 
-## What this is
+## Research question
 
-ADHD and non-ADHD individuals may assign completely different attention priorities to information in the same real-world scene. The original concept: build a pair of glasses that recognizes "distractors" in the wearer's field of view in real time, and selectively suppresses them visually (pixelation/blur/occlusion) while enhancing what's actually relevant — in effect, letting the same real scene present "different visual worlds" to different users.
+Could a wearable system identify a visually distracting object and adapt the visual information presented to its wearer, without requiring every part of a real scene to be processed or altered?
 
-This concept was repeatedly revised by experimental results as the project progressed: from a "trained object classifier" to "open-vocabulary detection," from "recognizing objects" to "recognizing the gaze point," from a "Raspberry Pi all-in-one wearable" to a "PC-direct-control desktop prototype," from "OV9281 + IR fill light" to "GC0308 + deep-learning pupil segmentation." Every pivot is backed by concrete experimental data, documented in the files below.
+The early attention-support design grew out of shared AlineX user research. This repository traces the technical experiments of **ADHD Glasses** and the later GAZE form iteration rather than treating the AlineX system or CAP team workstation as the author’s eyewear design. The attention-support bench tests are not validation of GAZE’s mobile-office workflow or final optical system. Failed experiments are retained alongside successful ones so design decisions remain traceable.
 
-**This repository is a process log, not a product showcase**: what was tested at each step, how, what the program reported vs. what manual review confirmed, and why a given route was abandoned are all kept honest — including failures and overturned conclusions. That self-correcting methodology, reused throughout the technical trail, is the core value this repository preserves.
+## Prototype in action
 
----
+| Physical prototyping | Component mounting |
+| :---: | :---: |
+| ![Cardboard spectacle-profile mock-up beside the original frame](assets/cardboard-iteration.jpg) | ![Close-up of a camera module fixed to the prototype glasses](assets/prototype-mount.jpg) |
+| Cardboard and cut-out exploration | Off-head camera fixation and wiring |
 
-## Key findings so far
+![ESP32-CAM connected to a small OLED displaying the class label phone](assets/oled-object-label.jpg)
+*Early ESP32-CAM/OLED bench test: the display received an object class label. This is a classification demonstration, not spatially localized object detection.*
 
-1. **Pupil detection: the deep-learning approach substantially outperforms classical thresholding, and needs no active IR illumination at all.**
-   - Otsu threshold + circularity filtering (classical method): true success rate 0/20 (0%) with no IR; 22/81 (27.2%, fair frames only) with 850nm IR fill light added.
-   - EllSeg (a PyTorch deep-learning segmentation model): **no IR fill light needed at all** — 13/15 (86.7%, fair frames) on static images after manual review, 12/14 (85.7%) on an independent continuous-video re-test — highly consistent results.
-   - See [`261004/experiment_report.md`](261004/experiment_report.md) Sections 6, 7f, 7g.
+![Short silent excerpt showing the real wired hardware on the workbench](assets/bench-hardware.gif)
+*Original workbench footage, cropped to show only the apparatus; this demonstrates hardware handling and does not establish detection or gaze accuracy. [Download silent clip (MP4)](assets/bench-hardware.mp4).*
 
-2. **Camera selection: GC0308 (a close-range eye-tracking module) paired with EllSeg can replace the bulkier OV9281.**
-   - With the classical algorithm, GC0308's bottleneck was sensor granular noise (0% across three attempts); switching to EllSeg, static-image review reached 53/61 (86.9%), and after rigid mounting to the frame, continuous-video fair-frame accuracy reached 100% (24/24).
-   - See Section 7i.
+The later PC-based bench prototype separates the inward-facing eye camera, the outward-facing scene camera and the display output. The key research work is the distinction between actual measured eye-detection results, coordinate calibration and the uncompleted optical alignment stage.
 
-3. **Every single "100% success" reported by a program was overturned or revised down by manual visual review.** This is the methodology running through every experimental stage: a circularity score passing threshold does not mean the fit actually landed on the pupil — annotated images must be manually checked, and when needed, "fair test frames" must be separated from "unfair test frames" (eyes closed/occluded/out of focus). This rule caught two false positives in Stage 6, and a statistical-basis pitfall in Sections 7a/7i.
+## Form evolution: from attention support to GAZE
 
-4. **The hardware form factor was overturned more than once: the Raspberry Pi all-in-one wearable route has been abandoned; the current stage accepts a "USB-tethered-to-PC desktop prototype" as the endpoint, no longer pursuing true wearability.** See the update note at the top of [`261010/dual-camera-glasses-roadmap.md`](261010/dual-camera-glasses-roadmap.md) and [`261014/`](261014/).
+The same eyewear exploration progressed from a camera/display concept and hand-built test rig to two generations of detailed CAD. The later GAZE form was developed as the glasses component of the collaborative CAP product-system course; the author's contribution here is eyewear form, component packaging, CAD, CMF and interaction concept. The separate workstation/backpack was a teammate's contribution.
 
----
+| Early attention-support concept | GAZE generation 1 | GAZE generation 2 |
+| :---: | :---: | :---: |
+| ![October concept render on a mannequin](assets/concept-render.jpg) | ![First-generation black translucent CAD render](assets/gaze-form-gen1.jpg) | ![Second-generation transparent CAD render](assets/gaze-form-gen2.jpg) |
+| Early camera/display placement | Initial component envelopes and assembly layout | Refined component-fit geometry and daily-wear silhouette |
 
-## Technical roadmap (chronological)
+### What changed in the two GAZE CAD generations?
 
-| Stage | Docs | Core content | Status |
-|---|---|---|---|
-| Concept design | [`260912/`](260912/vision-experiment-mindmap.md) | Full concept mindmap for the perspective-transformation system: Edge AI → open-world vision → Relevance Engine → visual transformation | ✅ Complete (concept design) |
-| Edge AI baseline | [`260918/`](260918/) [`260919/`](260919/) | First ESP32-CAM + Edge Impulse closed-loop object-recognition attempt | ✅ Complete, exposed closed-set recognition limits |
-| ESP32 on-device detection | [`261003/`](261003/) | ESP32-CAM + OLED local inference + display firmware | ✅ Complete |
-| **Eye-tracking feasibility validation (core)** | [`261004/experiment_report.md`](261004/experiment_report.md) | Full comparison of two camera routes (OV9281/GC0308) and four detection approaches (Otsu/starburst/MediaPipe/EllSeg), including the visual-review methodology | ✅ Main line validated, details ongoing |
-| All-in-one wearable route | [`261010/`](261010/dual-camera-glasses-roadmap.md) | Pi Zero 2 W design | ❌ Deprecated (WiFi issue never solved), kept as historical record |
-| PC-direct-control route | [`261014/`](261014/) | Feasibility analysis of dropping the Pi, PC as the sole compute unit | ✅ Current main line |
-| ESP32 hardware selection | [`261016/`](261016/) | ESP32-CAM interface limits, OV9281 package-type investigation | ✅ Complete |
-| Advisor meeting cross-reference | [`261017/`](261017/meeting-notes-cross-reference.md) | Cross-referencing measured results against advisor feedback, the modular-split decision | ✅ Complete |
-| Industrial design renders | [`261021/`](261021/) | Glasses industrial-design renders | ✅ Complete |
-| ESP32CAM+OLED integration | [`261022/`](261022/README.md) | WiFi streaming + OLED occlusion-display firmware, fusion-logic PoC | ✅ Complete |
-| GC0308 miniaturization validation | [`261029/`](261029/) | GC0308 + EllSeg re-test (static images + continuous video + before/after fixed mounting) | ✅ Complete |
-| Phase 1 full-chain integration | [`261030/README.md`](261030/README.md) | First end-to-end run with real data, real pupil coordinates → OLED coordinates | ✅ Complete |
-| Module A PCB design | [`261106/`](261106/) | Glasses-body PCB plan (wired version + wireless upgrade path) | 🔶 Plan stage, not yet fabricated |
-| Auditory stimulus experiment | [`260924/`](260924/) | Pre-test experiment design for the task-initiation project | 🔶 Design finalized, awaiting subject recruitment |
-| Empathy-tool multi-sensory experiment | [`260907/`](260907/) | Cancellation task + 2×2×2 multi-sensory distraction matrix design | 🔶 Materials designed, awaiting execution |
+| CAD parameter | Generation 1 | Generation 2 | Design change |
+| --- | ---: | ---: | --- |
+| Temple height | 19.6 mm | 9.6 mm | 51% reduction |
+| Temple thickness | 6.0 mm | 5.2 mm | 13% reduction |
+| Front-frame band width | 6.5 mm | 4.0 mm | 38% reduction |
+| Estimated whole-device mass | ~40 g | ~32 g | ~20% lower (design estimate) |
 
----
+These values are documented CAD dimensions and estimated mass from the December V15 course boards, **not** measurements of a fabricated, worn product. The iteration moved from maximum component envelopes to a shell shaped around component sizes, with front-mounted optics/cameras, distributed temple batteries/control electronics, a detachable wider nose support and curved ear-hook retention. The design avoids broad forehead contact as an everyday-wear consideration; comfort, real mass, optical performance and ergonomics have not been validated on users.
 
-## Repository structure
+![Second-generation exploded assembly showing front-frame, temple and electronic component layers](assets/gaze-exploded.jpg)
 
-This repository is organized by the **original course date folders** (e.g. `261004`, `261010`) — the actual directory structure used during the experiments — so the cross-references inside the documents (e.g. "see `261004/experiment_report.md` Section 7i") remain valid without rewriting.
+| Component packaging / front frame | Temple PCB and electrical-routing study |
+| :---: | :---: |
+| ![Rendered front camera and sensor detail](assets/gaze-front-sensor.jpg) | ![Rendered temple PCB, batteries and traces](assets/gaze-temple-detail.jpg) |
 
-```
-260907/   empathy-tool-direction multi-sensory experiment design
-260912/   vision-system concept mindmap
-260918/   ESP32-CAM official example firmware (used for the Edge AI baseline)
-260919/   early ESP32-CAM object-recognition firmware
-260924/   auditory stimulus quantification experiment plan (final version)
-261003/   ESP32-CAM on-device object detection + OLED display firmware
-261004/   [CORE] all eye-tracking feasibility validation code, data, and the experiment report
-261010/   Pi Zero 2 W all-in-one plan (deprecated, kept as historical record)
-261014/   PC-direct-control feasibility analysis (current main line)
-261016/   ESP32/OV9281 hardware-selection investigation
-261017/   advisor meeting notes cross-reference
-261021/   glasses industrial-design renders
-261022/   ESP32CAM WiFi streaming + OLED occlusion firmware and integration scripts
-261029/   GC0308 miniaturization validation scripts
-261030/   Phase 1 full-chain real-data integration (calibration + fusion main program)
-261106/   Module A (glasses body) PCB design plan
+The GAZE interaction **concept** uses gaze preselection, deliberate blink confirmation and brief near-eye notifications, with detailed work continuing at a workstation. It applies the earlier investigation of gaze/display to another task context; the course render, CAD and storyboard are not end-to-end bench validation. The 42-component CAD rebuild and four-view projection checks were documented separately; these checks do not replace 3D interference, optical alignment or wearable testing.
+
+
+## How the current bench system works
+
+```mermaid
+flowchart LR
+    A["GC0308 inward eye camera"] --> B["PC: EllSeg pupil segmentation"]
+    B --> C["Five-point affine fit to OLED coordinates"]
+    D["ESP32-CAM scene stream"] --> E["PC: YOLOv8 / scene object bounds"]
+    C --> F["Mask decision"]
+    E --> G["Linear scene-to-OLED scaling placeholder"]
+    G --> F
+    F --> H["HTTP /mask request"]
+    H --> I["128 × 64 OLED"]
 ```
 
----
+- The historical Phase 1 implementation uses a fixed simulated distractor rectangle in place of YOLO. The gaze and OLED response were real.
+- The later PC-side Phase 2 variant uses real YOLOv8 object detections. It does **not** perform on-device FOMO detection or prove reliable wearable operation.
+- Scene-to-OLED geometric mapping is a linear scaling placeholder. Optical alignment, safety, usability and clinical effectiveness remain unvalidated.
 
-## Reproducing this
+## What the experiments show
 
-Most Python scripts depend on `opencv-python`, `numpy`, and `torch` (for EllSeg inference — the CPU build is sufficient). EllSeg's own code and pre-trained weights are not included in this repository (third-party repo, large file size) — see [`261004/experiment_report.md`](261004/experiment_report.md) Section 7f.1 for how to obtain them. `261030/phase1_fusion.py` depends on `yolov8n.pt`, Ultralytics' official pre-trained weights — download it yourself before running (a standard COCO-pretrained model, freely available online).
+![Aggregate summary of manually reviewed pupil detection and mount displacement results](assets/experiment-results.svg)
 
-Firmware (`.ino` files) targets the Arduino IDE + ESP32 board package; flashing-environment requirements are documented inside each firmware's own folder.
+These are small, condition-specific bench observations, not a generalizable model-accuracy benchmark:
 
----
+| Route or test condition | Manually reviewed outcome |
+| --- | --- |
+| OV9281 + Otsu, no active IR | 0/20 (0%) |
+| OV9281 + Otsu, 850 nm IR | 22/81 (27.2%, eligible frames) |
+| OV9281 + EllSeg, no active IR | 13/15 (86.7%, eligible static frames); 13/20 all frames |
+| OV9281 + EllSeg, no active IR, sampled video re-test | 12/14 (85.7%, sampled frames) |
+| GC0308 + EllSeg, no active IR | 53/61 (86.9%, eligible static frames); 53/62 all samples |
+| GC0308 after fixed mounting, short continuous-video re-test | 24/26 all frames; 24/24 after excluding two blink frames |
 
-## License
+One before/after mount comparison reduced median image displacement from **10.3 px to 2.3 px (~78%)**; this is a frame-displacement statistic, not gaze error or accuracy. The small 24/24 result does not prove perfect detection.
 
-MIT — see [`LICENSE`](LICENSE).
+Methodological decisions:
 
-EllSeg, MediaPipe, and YOLOv8 are third-party tools referenced by this project under their own respective licenses; none of their code or weights are redistributed in this repository.
+1. Compare algorithm outputs with manual review; do not treat a passing score as a correct pupil fit.
+2. Keep all-frame denominators and eligibility exclusions visible where documented.
+3. Separate detector feasibility from real-time throughput, gaze-coordinate calibration, optical mapping and system usability.
+4. Retain failed tests. Classical thresholding failed without IR, starburst was insufficient, MediaPipe required full-face input, and the compact GC0308 only became viable in this setup after switching to EllSeg.
+5. Prefer the simpler PC-tethered feasibility route over a Raspberry Pi standalone design until the sensing and interaction assumptions are verified.
 
----
+For the complete methods, recorded results and corrections, see [the experiment report](261004/experiment_report.md), particularly sections 7f–7k. Phase 1's first real gaze-to-OLED run and Phase 2's initial real YOLO experiment are documented in sections 7j and 7k. The latter established a functioning chain in a bench trial, but detection instability remained a significant limitation.
 
-*This repository was compiled from the author's course experiment notes, honestly preserving the full process of overturned conclusions, re-tests, and methodology corrections.*
+## Technical trail
+
+| Milestone | What changed | Evidence |
+| --- | --- | --- |
+| 2026-09 | Edge AI baseline; a closed-set classifier exposed the limits of training object labels | [Concept mindmap](260912/vision-experiment-mindmap.md), [early ESP32-CAM firmware](260919/) |
+| 2026-10-03 | Object-label output confirmed on the OLED | [ESP32-CAM + OLED firmware](261003/) |
+| 2026-10-04 onward | OV9281 and GC0308 compared; Otsu, starburst, MediaPipe and EllSeg explored | [Experimental report](261004/experiment_report.md) |
+| 2026-10-10 to 10-16 | Abandoned Raspberry Pi all-in-one route in favor of PC-direct control | [Historical route](261010/dual-camera-glasses-roadmap.md), [PC feasibility](261014/pc-direct-control-feasibility.md), [hardware plan](261016/mounting-and-power-plan.md) |
+| 2026-10-21 | Industrial-design concept render | [Original render directory](261021/) |
+| 2026-10-22 | Scene streaming with an HTTP mask command; simulated input proof of concept | [Integration notes and firmware](261022/README.md) |
+| 2026-10-29 to 10-30 | GC0308 + EllSeg re-tests; fixed camera mounting | [Camera and inference scripts](261029/) |
+| 2026-10-30 to 11-04 | Real gaze-to-OLED command path; later initial PC-side YOLO test | [Phase 1 notes](261030/README.md), [Phase 2 variant](261030/phase2_fusion_pc_yolo.py), [report sections 7j–7k](261004/experiment_report.md) |
+| 2026-11-06 | Module A wired PCB plan and wireless upgrade direction | [PCB plan](261106/module-a-pcb-design.md), [fit and CAD follow-up](docs/module-a-design-update.md) — design only, fabrication unverified |
+| 2026-12 | GAZE form iteration in the CAP team course, two CAD generations and component packaging | [Form evolution](#form-evolution-from-attention-support-to-gaze) and [exploded CAD rendering](assets/gaze-exploded.jpg); form study only |
+
+Other experimental plans: [multisensory empathy-task design](260907/experiment-design-empathy-tool.md) and [auditory-stimulus study protocol](260924/auditory-stimulus-experiment-plan.md). These are research designs, not completed participant studies.
+
+## Reproduce the bench experiments
+
+This is a hardware-specific research repository, not an install-and-run application. Select the appropriate experiment folder and read its notes before running. The experiments used Windows, Python, OpenCV, NumPy, PyTorch, Arduino IDE and ESP32 firmware. EllSeg's upstream implementation and pretrained weights, plus Ultralytics YOLOv8 weights, are not bundled. See [the experiment report](261004/experiment_report.md) section 7f.1 for EllSeg setup. Consult upstream licenses before using third-party assets.
+
+1. Flash the applicable ESP32-CAM/OLED firmware using Arduino IDE and its ESP32 board package; read the [hardware notes](261022/README.md) for the relevant configuration.
+2. Identify the GC0308 camera and perform a fresh calibration on your own hardware (recalibrate after remounting):
+   ```bash
+   python "261004/gc0308/identify_gc0308.py"
+   python "261030/calibration_gc0308_oled.py" --camera-index <camera-index>
+   ```
+3. For Phase 1, use the [phase1_fusion.py](261030/phase1_fusion.py) workflow:
+   ```bash
+   python "261030/phase1_fusion.py" --esp32-ip <your-device-ip>
+   ```
+4. For the later PC-side detection variant, obtain the compatible `yolov8n.pt` weight from its official source and place it under `261030/`; install the applicable Ultralytics package.
+   ```bash
+   python "261030/phase2_fusion_pc_yolo.py" --esp32-ip <your-device-ip> --target-class "cell phone"
+   ```
+
+Use a private local network and non-identifying demonstration objects. Do not assume the recorded calibration or detection confidence carries over to another camera, user or mount. The original dated directories remain in place so cross-references and scripts retain their project context.
+
+## Current scope & limitations
+
+**Observed:** the initial bench object-label/OLED test, sampled pupil-detection experiments, mounted-camera comparison, real pupil-coordinate-to-OLED command path and an initial PC-side YOLO fusion run. **Designed and documented separately:** the later GAZE two-generation CAD/form evolution, packaging and exploded rendering.
+
+**Still experimental:** generalized gaze precision, stable real-world scene detection, scene-to-display optical registration, OLED projection/occlusion performance, compact wearable integration, usability, and any clinical or functional benefit.
+
+This README deliberately shows only non-identifying hardware imagery and aggregate data. Do not publish or redistribute eye/face recordings or other participant-level material without appropriate permissions. The media demonstrates the design and apparatus, not a completed medical product.
+
+## License and acknowledgments
+
+The repository's [MIT license](LICENSE) applies as stated to its licensed project files. Third-party tools and models (EllSeg, MediaPipe, Ultralytics YOLOv8, ESP32 libraries and related dependencies) retain their own licenses. Their weights and external source code are not supplied as part of this README.
+
